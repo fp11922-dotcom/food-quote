@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>음식폐기물 위탁처리 견적요청</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #16201b;
+      --muted: #5a6b62;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --store: #0369a1;
+      --admin: #cdccfa;
+      --accent: #d97706;
+      --border: #dce5e0;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --ok: #15803d;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    #statusBar {
+      display: none;
+      background: #ecfdf5;
+      color: #065f46;
+      border-bottom: 1px solid #a7f3d0;
+      padding: 8px 24px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    #statusBar.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom-color: #fecaca;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      line-height: 1.3;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .role-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    input, textarea, button {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    input, textarea { width: 100%; min-width: 0; }
+    #storeLoginPhoneInput {
+      width: auto;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 260px;
+    }
+    #storeLookupBtn, #storeLogoutBtn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    textarea { resize: vertical; min-height: 88px; line-height: 1.45; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      width: auto;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #475569; }
+    button.store { background: var(--store); }
+    button.admin { background: var(--admin); color: #1e1b4b; }
+    button.admin-compact {
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      line-height: 1.2;
+    }
+    button.confirm { background: var(--accent); }
+    button.danger {
+      background: var(--danger);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+    button.danger:hover { background: var(--danger-hover); }
+    .layout {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+    .panel, .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
+    .field label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 640px) {
+      #statusBar { padding: 8px 14px; font-size: 0.8rem; }
+      header { padding: 12px 14px; gap: 8px; }
+      .header-top { gap: 8px; }
+      header h1 { font-size: 1rem; }
+      .role-bar { gap: 6px; }
+      #storeLoginPhoneInput { max-width: none; padding: 8px 10px; font-size: 0.85rem; }
+      #storeLookupBtn, #storeLogoutBtn { padding: 8px 10px; font-size: 0.82rem; }
+      button.admin-compact { padding: 5px 8px; font-size: 0.72rem; }
+      .layout { margin: 14px auto; padding: 0 12px; gap: 14px; }
+      .panel, .card { padding: 15px; border-radius: 12px; }
+      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .list { display: grid; gap: 14px; min-width: 0; }
+    .card-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; flex-wrap: wrap; }
+    .head-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title { margin: 0; font-size: 1.08rem; }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .pill.answered { background: #ecfdf5; color: var(--ok); border-color: #a7f3d0; }
+    .pill.confirmed { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; font-size: 0.88rem; color: var(--muted); }
+    .note-line { font-size: 0.88rem; color: #334155; }
+    .quote-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .quote-box.answered { background: #f0fdfa; border-color: #99f6e4; }
+    .quote-box.confirmed { background: #fffbeb; border-color: #fde68a; }
+    .quote-price { font-size: 1.05rem; font-weight: 800; color: var(--ok); margin-top: 4px; }
+    .blind-text { color: #64748b; letter-spacing: 0.04em; }
+    .admin-reply-form {
+      margin-top: 12px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .err { color: var(--danger); font-size: 0.84rem; min-height: 1.2em; margin-top: 6px; }
+    .ok-msg { color: var(--ok); font-size: 0.84rem; min-height: 1.2em; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="statusBar"></div>
+
+  <header>
+    <div class="header-top">
+      <h1>음식폐기물 위탁처리 견적요청</h1>
+      <div class="admin-actions">
+        <button id="adminToggleBtn" class="admin admin-compact" type="button" onclick="window.__wasteApp && window.__wasteApp.toggleAdmin()">관리자 로그인</button>
+      </div>
+    </div>
+    <div id="storeAuthBox" class="role-bar">
+      <input id="storeLoginPhoneInput" type="tel" placeholder="견적요청 시 입력한 연락처" />
+      <button id="storeLookupBtn" class="store" type="button" onclick="window.__wasteApp && window.__wasteApp.lookup()">내 견적 조회</button>
+      <button id="storeLogoutBtn" class="secondary" type="button" onclick="window.__wasteApp && window.__wasteApp.logout()">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>정보입력</h2>
+      <div id="requestBox">
+        <div class="field">
+          <label for="storeName">사업장 이름</label>
+          <input id="storeName" type="text" placeholder="네이버 검색이름" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="storeDong">위치</label>
+            <input id="storeDong" type="text" placeholder="**구 **동" />
+          </div>
+          <div class="field">
+            <label for="storePhone">연락처</label>
+            <input id="storePhone" type="tel" placeholder="01012345678" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="areaSqm">면적 (㎡)</label>
+            <input id="areaSqm" type="text" />
+          </div>
+          <div class="field">
+            <label for="volumeKg">월 배출량 (리터)</label>
+            <input id="volumeKg" type="text" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="scheduleNote">참고사항</label>
+          <textarea id="scheduleNote" placeholder="저장고? 지하(출입구높이)? 계단사용? 차량등록? 자물쇠필요?"></textarea>
+        </div>
+        <button id="registerBtn" type="button" style="width:100%" onclick="window.__wasteApp && window.__wasteApp.register()">견적요청 등록</button>
+        <div id="formNotice" class="err"></div>
+        <div id="formOk" class="ok-msg"></div>
+      </div>
+    </section>
+
+    <main class="list">
+      <section id="storeSummaryPanel" class="panel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <strong>내 견적요청 현황</strong>
+          <span>연락처: <strong id="summaryPhone"></strong></span>
+        </div>
+      </section>
+
+      <div id="requestContainer" class="list"></div>
+    </main>
+  </div>
+
+  <div id="adminModalBackdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="adminModalTitle" style="margin:0 0 6px;">관리자 로그인</h3>
+      <p id="adminModalDesc" style="margin:0 0 12px;font-size:0.85rem;color:var(--muted);">관리자 비밀번호를 입력하세요.</p>
+      <div class="field"><label for="newPw">비밀번호</label><input id="newPw" type="password" /></div>
+      <div id="modalErr" class="err"></div>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" type="button" class="secondary" onclick="window.__wasteApp && window.__wasteApp.closeModal()">취소</button>
+        <button id="modalConfirmBtn" type="button" class="admin" onclick="window.__wasteApp && window.__wasteApp.submitModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var GAS_URL = "https://script.google.com/macros/s/AKfycbxbcX6va5mx3njwgarNHDwfypWO4lYlIfBmamxat9CW34N6iwor6XGqXwXhVEOBSEL1/exec";
+      var adminToken = "";
+      var adminMode = false;
+      var loggedPhone = null;
+      var items = [];
+
+      function normalizeReply(raw) {
+        if (!raw) return null;
+        var obj = raw;
+        if (typeof raw === "string") {
+          var t = raw.trim();
+          if (!t) return null;
+          try {
+            obj = JSON.parse(t);
+          } catch (e) {
+            return { unitPrice: "", minMonthly: "", container: "", message: t };
+          }
+        }
+        if (typeof obj !== "object") return null;
+        var unitPrice = String(obj.unitPrice || obj.unit_price || "").trim();
+        var minMonthly = String(obj.minMonthly || obj.min_monthly || "").trim();
+        var container = String(obj.container || "").trim();
+        var message = String(obj.message || obj.memo || "").trim();
+        if (!unitPrice && !minMonthly && !container && !message) return null;
+        return { unitPrice: unitPrice, minMonthly: minMonthly, container: container, message: message };
+      }
+
+      function itemTimeValue(item) {
+        if (item.id && /^req-(\d+)/.test(String(item.id))) {
+          return Number(RegExp.$1);
+        }
+        if (item.createdAt) {
+          var parsed = Date.parse(String(item.createdAt));
+          if (!isNaN(parsed)) return parsed;
+          var nums = String(item.createdAt).match(/\d+/g);
+          if (nums && nums.length >= 3) {
+            var y = Number(nums[0]);
+            var m = Number(nums[1]) - 1;
+            var d = Number(nums[2]);
+            var isPM = /오후|PM/i.test(String(item.createdAt));
+            var h = nums[3] ? Number(nums[3]) : 0;
+            if (isPM && h < 12) h += 12;
+            if (!isPM && /오전|AM/i.test(String(item.createdAt)) && h === 12) h = 0;
+            var min = nums[4] ? Number(nums[4]) : 0;
+            var sec = nums[5] ? Number(nums[5]) : 0;
+            return new Date(y, m, d, h, min, sec).getTime();
+          }
+        }
+        return 0;
+      }
+
+      async function apiGet() {
+            var sep = GAS_URL.indexOf("?") === -1 ? "?" : "&";
+            var res = await fetch(GAS_URL + sep + "mode=api", { method: "GET", cache: "no-store" });
+            var data = await res.json();
+        if (!data.ok) throw new Error(data.error || "GET_FAILED");
+        items = (data.items || []).map(function (it) {
+          it.reply = normalizeReply(it.reply);
+          return it;
+        }).sort(function (a, b) {
+          return itemTimeValue(b) - itemTimeValue(a);
+        });
+        render();
+      }
+
+      async function apiPost(payload) {
+        var res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (!data.ok) throw new Error(data.error || "POST_FAILED");
+        await apiGet();
+      }
+
+      async function adminLogin(password) {
+        var res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", password: password })
+        });
+        var data = await res.json();
+        if (!data.ok || !data.token) {
+          throw new Error(data.error || "UNAUTHORIZED");
+        }
+        adminToken = data.token;
+      }
+
+      function showStatus(msg, isError) {
+        var bar = document.getElementById("statusBar");
+        if (!bar) return;
+        bar.textContent = msg;
+        bar.className = isError ? "error" : "";
+        bar.style.display = "block";
+      }
+
+      window.onerror = function (msg) {
+        showStatus("오류: " + msg, true);
+      };
+
+      function normPhone(v) {
+        var d = String(v || "").replace(/\D/g, "");
+        if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+        if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+        return d;
+      }
+
+      function maskPhone(v) {
+        var p = normPhone(v).split("-");
+        return p.length === 3 ? p[0] + "-****-" + p[2] : "***-****-****";
+      }
+
+      function maskName(v) {
+        var s = String(v || "").replace(/\*+/g, "").trim();
+        if (!s) return "익명**";
+        if (s.length === 1) return s + "*";
+        if (s.length === 2) return s + "**";
+        if (s.length === 3) return s.slice(0, 2) + "***";
+        return s.slice(0, 2) + "**";
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      async function deleteItem(id) {
+        if (!adminMode || !adminToken) return;
+        var target = items.find(function (r) { return r.id === id; });
+        if (!target) return;
+        if (!window.confirm("'" + maskName(target.displayName) + "' 견적요청 항목을 삭제하시겠습니까?")) return;
+        try {
+          await apiPost({ action: "delete", id: id, adminToken: adminToken });
+          showStatus("견적요청 항목이 삭제되었습니다.");
+        } catch (err) {
+          showStatus("삭제 실패: " + err.message, true);
+        }
+      }
+
+      function buildReplyBox(item, isMine, canSee) {
+        var rep = normalizeReply(item.reply);
+        if (!rep) {
+          return el("div", "quote-box", "아직 관리자 답변이 등록되지 않았습니다.");
+        }
+        var cls = item.status === "confirmed" ? "quote-box confirmed" : "quote-box answered";
+        var box = el("div", cls);
+        box.appendChild(el("strong", "", "관리자 견적 답변"));
+
+        if (canSee) {
+          var summary = [rep.unitPrice, rep.minMonthly, rep.container].filter(Boolean).join(" · ");
+          box.appendChild(el("div", "quote-price", summary || "견적 조건 안내"));
+          if (rep.message) {
+            var memo = el("div", "", rep.message);
+            memo.style.marginTop = "8px";
+            memo.style.whiteSpace = "pre-line";
+            box.appendChild(memo);
+          }
+        } else {
+          var blindPrice = el("div", "quote-price blind-text", "***원 · *** · *** ");
+          var hint = el("span", "", "(등록자·관리자 로그인 후 확인)");
+          hint.style.fontSize = "0.8rem";
+          hint.style.fontWeight = "600";
+          blindPrice.appendChild(hint);
+          box.appendChild(blindPrice);
+
+          var blindMemo = el("div", "", "답변 메모 블라인드 처리됨");
+          blindMemo.style.marginTop = "8px";
+          blindMemo.style.color = "var(--muted)";
+          blindMemo.style.fontSize = "0.84rem";
+          box.appendChild(blindMemo);
+        }
+
+        if (isMine && item.status === "answered") {
+          var wrap = el("div");
+          wrap.style.marginTop = "10px";
+          var btn = el("button", "confirm", "이 견적으로 확정하기");
+          btn.type = "button";
+          btn.onclick = async function () {
+            try {
+              await apiPost({ action: "confirm", id: item.id });
+              showStatus("견적이 확정되었습니다.");
+            } catch (err) {
+              showStatus("확정 실패: " + err.message, true);
+            }
+          };
+          wrap.appendChild(btn);
+          box.appendChild(wrap);
+        }
+        return box;
+      }
+
+      function buildAdminReplyBox(item) {
+        var rep = normalizeReply(item.reply) || {
+          unitPrice: "리터당 170원",
+          minMonthly: "3통이하 7만원",
+          container: "용기 무료제공",
+          message: "계약조건을 확정 후 필요서류2가지(사업자등록,영업인허가증)를 0505-310-0119로 보내시면 계약서를 준비하여 방문합니다."
+        };
+        var box = el("div", "admin-reply-form");
+        box.appendChild(el("strong", "", "관리자 견적 답변 작성/수정"));
+
+        var grid = el("div", "grid-3");
+        function makeField(labelText, val) {
+          var f = el("div", "field");
+          f.style.margin = "0";
+          f.appendChild(el("label", "", labelText));
+          var inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = val;
+          f.appendChild(inp);
+          return { f: f, inp: inp };
+        }
+        var fUnit = makeField("리터당 가격(원)", rep.unitPrice);
+        var fMin = makeField("최소금액(월)", rep.minMonthly);
+        var fCont = makeField("용기제공", rep.container);
+        grid.appendChild(fUnit.f);
+        grid.appendChild(fMin.f);
+        grid.appendChild(fCont.f);
+        box.appendChild(grid);
+
+        var memoField = el("div", "field");
+        memoField.style.margin = "0";
+        memoField.appendChild(el("label", "", "답변 메모"));
+        var ta = document.createElement("textarea");
+        ta.value = rep.message;
+        memoField.appendChild(ta);
+        box.appendChild(memoField);
+
+        var btnWrap = el("div");
+        var saveBtn = el("button", "", "답변 저장");
+        saveBtn.type = "button";
+        saveBtn.onclick = async function () {
+          var newReply = {
+            unitPrice: fUnit.inp.value.trim(),
+            minMonthly: fMin.inp.value.trim(),
+            container: fCont.inp.value.trim(),
+            message: ta.value.trim()
+          };
+          var nextStatus = item.status === "confirmed" ? "confirmed" : "answered";
+          try {
+            await apiPost({
+              action: "updateReply",
+              id: item.id,
+              status: nextStatus,
+              reply: newReply,
+              adminToken: adminToken
+            });
+            showStatus("관리자 답변이 저장되었습니다.");
+          } catch (err) {
+            showStatus("답변 저장 실패: " + err.message, true);
+          }
+        };
+        btnWrap.appendChild(saveBtn);
+        box.appendChild(btnWrap);
+        return box;
+      }
+
+      function render() {
+        var container = document.getElementById("requestContainer");
+        if (!container) return;
+
+        var visible = (loggedPhone && !adminMode)
+          ? items.filter(function (r) { return normPhone(r.phone) === loggedPhone; })
+          : items;
+
+        container.innerHTML = "";
+
+        if (!visible.length) {
+          container.appendChild(el("div", "card", "해당 연락처로 등록된 견적요청이 없습니다."));
+        } else {
+          for (var i = 0; i < visible.length; i++) {
+            var item = visible[i];
+            var isMine = Boolean(loggedPhone && normPhone(item.phone) === loggedPhone);
+            var canSee = adminMode || isMine;
+            var badgeText = item.status === "confirmed"
+              ? "견적 확정"
+              : (item.status === "answered" ? "관리자 답변 완료" : "답변 대기");
+            var badgeCls = "pill " + (item.status === "confirmed" ? "confirmed" : (item.status === "answered" ? "answered" : ""));
+
+            var card = el("article", "card");
+            var head = el("div", "card-head");
+            var titleWrap = el("div", "title-wrap");
+
+            var titleText = adminMode
+      ? (item.displayName || "익명")
+      : maskName(item.displayName);
+    titleWrap.appendChild(el("h3", "title", titleText));
+
+    titleWrap.appendChild(el("span", badgeCls, badgeText));
+    head.appendChild(titleWrap);
+
+            var headMeta = el("div", "head-meta");
+            var dateSpan = el("span", "", item.createdAt || "등록시간 미기재");
+            dateSpan.style.fontSize = "0.8rem";
+            dateSpan.style.color = "var(--muted)";
+            headMeta.appendChild(dateSpan);
+
+            if (adminMode) {
+              var delBtn = el("button", "danger", "삭제");
+              delBtn.type = "button";
+              (function (targetId) {
+                delBtn.onclick = function () { deleteItem(targetId); };
+              })(item.id);
+              headMeta.appendChild(delBtn);
+            }
+            head.appendChild(headMeta);
+            card.appendChild(head);
+
+            var meta = el("div", "meta");
+            function addMeta(label, val) {
+              var s = el("span", "", label + " ");
+              s.appendChild(el("strong", "", val));
+              meta.appendChild(s);
+            }
+            addMeta("위치", item.dong);
+            addMeta("연락처", canSee ? normPhone(item.phone) : maskPhone(item.phone));
+            addMeta("면적", canSee ? item.areaSqm + "㎡" : "***㎡");
+            addMeta("월 배출량", canSee ? item.volumeKg + " 리터" : "*** 리터");
+            card.appendChild(meta);
+
+            if (item.note) {
+              card.appendChild(
+                canSee
+                  ? el("div", "note-line", "참고사항: " + item.note)
+                  : el("div", "note-line blind-text", "참고사항: *** (등록자·관리자 로그인 후 확인)")
+              );
+            }
+
+            card.appendChild(buildReplyBox(item, isMine, canSee));
+            if (adminMode) card.appendChild(buildAdminReplyBox(item));
+            container.appendChild(card);
+          }
+        }
+
+        var sumPanel = document.getElementById("storeSummaryPanel");
+        if (loggedPhone) {
+          sumPanel.style.display = "block";
+          document.getElementById("summaryPhone").textContent = loggedPhone;
+        } else {
+          sumPanel.style.display = "none";
+        }
+
+        document.getElementById("adminToggleBtn").textContent = adminMode ? "관리자 해제" : "관리자 로그인";
+      }
+
+      function openModal() {
+        document.getElementById("modalErr").textContent = "";
+        document.getElementById("newPw").value = "";
+        document.getElementById("adminModalBackdrop").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("adminModalBackdrop").classList.remove("open");
+      }
+
+      window.__wasteApp = {
+        openModal: openModal,
+        closeModal: closeModal,
+        deleteItem: deleteItem,
+        toggleAdmin: function () {
+          if (adminMode) {
+            adminMode = false;
+            adminToken = "";
+            render();
+            showStatus("관리자 모드가 해제되었습니다.");
+            return;
+          }
+          openModal();
+        },
+        submitModal: async function () {
+          var err = document.getElementById("modalErr");
+          var pw = document.getElementById("newPw").value;
+          err.textContent = "";
+          if (!pw) {
+            err.textContent = "비밀번호를 입력하세요.";
+            return;
+          }
+          try {
+            await adminLogin(pw);
+            adminMode = true;
+            closeModal();
+            render();
+            showStatus("관리자 로그인되었습니다.");
+          } catch (e) {
+            err.textContent = "비밀번호가 일치하지 않습니다.";
+          }
+        },
+        register: async function () {
+          var notice = document.getElementById("formNotice");
+          var ok = document.getElementById("formOk");
+          notice.textContent = "";
+          ok.textContent = "";
+
+          var name = document.getElementById("storeName").value.trim();
+          var dong = document.getElementById("storeDong").value.trim();
+          var phone = normPhone(document.getElementById("storePhone").value);
+          var areaSqm = Number(String(document.getElementById("areaSqm").value).replace(/\D/g, ""));
+          var volumeKg = Number(String(document.getElementById("volumeKg").value).replace(/\D/g, ""));
+          var note = document.getElementById("scheduleNote").value.trim();
+
+          if (!name || !dong || phone.length < 9 || !areaSqm || !volumeKg) {
+            notice.textContent = "사업장 이름, 위치, 연락처(9자리 이상), 면적, 월 배출량을 입력하세요.";
+            return;
+          }
+
+          var newItem = {
+            id: "req-" + Date.now(),
+            displayName: name,
+            dong: dong,
+            phone: phone,
+            areaSqm: areaSqm,
+            volumeKg: volumeKg,
+            note: note,
+            createdAt: new Date().toLocaleString("ko-KR"),
+            status: "waiting",
+            reply: null
+          };
+
+          try {
+            await apiPost({ action: "insert", item: newItem });
+
+            document.getElementById("storeName").value = "";
+            document.getElementById("storeDong").value = "";
+            document.getElementById("storePhone").value = "";
+            document.getElementById("areaSqm").value = "";
+            document.getElementById("volumeKg").value = "";
+            document.getElementById("scheduleNote").value = "";
+
+            ok.textContent = "견적요청이 등록되었습니다.";
+            showStatus("견적요청이 등록되었습니다.");
+          } catch (err) {
+            notice.textContent = "등록 실패: " + err.message;
+            showStatus("등록 실패: " + err.message, true);
+          }
+        },
+        lookup: function () {
+          var p = normPhone(document.getElementById("storeLoginPhoneInput").value);
+          if (p.length < 9) {
+            showStatus("등록 시 입력한 연락처를 9자리 이상 입력하세요.", true);
+            return;
+          }
+          loggedPhone = p;
+          render();
+          showStatus(p + " 연락처로 조회 중입니다.");
+        },
+        logout: function () {
+          loggedPhone = null;
+          document.getElementById("storeLoginPhoneInput").value = "";
+          render();
+          showStatus("로그아웃되었습니다.");
+        }
+      };
+
+      apiGet().catch(function (err) {
+        showStatus("불러오기 실패: " + err.message, true);
+      });
+    })();
+  </script>
+</body>
+</html>

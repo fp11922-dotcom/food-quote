@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>음식폐기물 위탁처리 견적요청</title>
+  <title>음식물류폐기물 위탁처리 견적요청</title>
   <style>
     :root {
       --bg: #f4f7f5;
@@ -13,7 +13,7 @@
       --primary: #0f766e;
       --primary-hover: #115e59;
       --store: #0369a1;
-      --admin: #cdccfa;
+      --admin: #f0f0f7;
       --accent: #d97706;
       --border: #dce5e0;
       --danger: #dc2626;
@@ -217,11 +217,12 @@
   <div id="statusBar"></div>
 
   <header>
-    <div class="header-top">
-      <h1>음식폐기물 위탁처리 견적요청</h1>
-      <div class="admin-actions">
+    <div class="admin-actions">
         <button id="adminToggleBtn" class="admin admin-compact" type="button" onclick="window.__wasteApp && window.__wasteApp.toggleAdmin()">관리자 로그인</button>
-      </div>
+    </div>
+    <div class="header-top" style="display: flex; flex-direction: column; align-items: flex-start; text-align: left;">
+       <h1 style="margin: 0; padding: 0;">음식물류폐기물 위탁처리</h1>
+       <p style="font-size: 15px; color: #666; margin: -10px 0 0 0; padding: 0;">*면적200㎡이상 음식점, 1일100인이상 급식소, 대형쇼핑몰은 의무신고대상입니다.(과태료 최대100만원)</p>
     </div>
     <div id="storeAuthBox" class="role-bar">
       <input id="storeLoginPhoneInput" type="tel" placeholder="견적요청 시 입력한 연락처" />
@@ -232,11 +233,11 @@
 
   <div class="layout">
     <section class="panel">
-      <h2>정보입력</h2>
+      <h2 style="text-align: center;">◐ 견적요청 ◑</h2>
       <div id="requestBox">
         <div class="field">
           <label for="storeName">사업장 이름</label>
-          <input id="storeName" type="text" placeholder="네이버 검색이름" />
+          <input id="storeName" type="text" placeholder="" />
         </div>
         <div class="grid-2">
           <div class="field">
@@ -250,11 +251,11 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <label for="areaSqm">면적 (㎡)</label>
+            <label for="areaSqm">면적(㎡)</label>
             <input id="areaSqm" type="text" />
           </div>
           <div class="field">
-            <label for="volumeKg">월 배출량 (리터)</label>
+            <label for="volumeKg">월 배출량(리터)</label>
             <input id="volumeKg" type="text" />
           </div>
         </div>
@@ -494,7 +495,7 @@
           unitPrice: "리터당 170원",
           minMonthly: "3통이하 7만원",
           container: "용기 무료제공",
-          message: "계약조건을 확정 후 필요서류2가지(사업자등록,영업인허가증)를 0505-310-0119로 보내시면 계약서를 준비하여 방문합니다."
+          message: "안녕하세요. 경기서북부(고양/파주/김포)를 전담하는 정직한 전문업체 (주)누리이에스..입니다.​ 다량배출사업장(면적200m²이상, 1일100명이상급식) 신고대상이며 별도관리해드립니다. 계약조건을 확정 후 필요서류2가지(사업자등록,영업인허가증)를 0505-310-0119로 보내시면 계약서를 준비하여 방문합니다. 감사합니다."
         };
         var box = el("div", "admin-reply-form");
         box.appendChild(el("strong", "", "관리자 견적 답변 작성/수정"));
